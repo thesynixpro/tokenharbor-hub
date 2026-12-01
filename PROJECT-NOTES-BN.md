@@ -1,10 +1,17 @@
-# Project handoff note (বাংলা)
+# Token Harbor Manager — আপডেট নোট (v1.0.1)
 
-এই ZIP-এ Android app ও Termux-side manager scaffold আছে। বাস্তব Token Harbor source code এখানে অন্তর্ভুক্ত নয়। Termux-এর existing project path hardcoded হয়েছে `~/tokenharbor-rotator` ধরে, কারণ user-এর দেওয়া launch command ছিল:
+## এই আপডেটে
+- Termux package ও `RunCommandService` আছে কি না আগে যাচাই হয়।
+- `com.termux.permission.RUN_COMMAND` না থাকলে Android Settings-এ ঠিক কোথায় Allow করতে হবে তা দেখায়।
+- Service অনুপস্থিত/disabled হলে generic error-এর বদলে নির্দিষ্ট diagnostic দেখায়।
+- Dashboard header ও Android launcher-এ Token Harbor lighthouse logo যুক্ত হয়েছে।
+- FIRST-TIME SETUP card-এ permission settings shortcut যুক্ত হয়েছে।
 
-```bash
-cd ~/tokenharbor-rotator
-node server.cjs
-```
+## জরুরি সেটআপ
+1. Official Termux (`com.termux`) install/update করে একবার খুলুন।
+2. `termux/install.sh` চালিয়ে manager files install করুন; script `allow-external-apps = true` সেট করে।
+3. Token Harbor Manager-এর App Info → Permissions → Additional permissions → `Run commands in Termux environment` Allow করুন।
+4. `~/tokenharbor-rotator/server.cjs` এবং Node.js Termux-এ থাকতে হবে।
 
-প্রথম build-এ dashboard start/stop/restart, local log stream, process status এবং log-derived key count implement করা হয়েছে। Key configuration-এর প্রকৃত schema অজানা থাকায় actual key values বা valid/invalid key analysis করা হয়নি।
+## নিরাপত্তা
+শুধু নিজের তৈরি/বিশ্বস্ত APK-কে RUN_COMMAND permission দেবেন। `.env` বা আসল token/key কখনো ZIP, log বা screenshot-এ যোগ করবেন না।

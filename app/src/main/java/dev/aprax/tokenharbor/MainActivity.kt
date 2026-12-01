@@ -1,9 +1,13 @@
 package dev.aprax.tokenharbor
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +39,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 private val Bg = Color(0xFF07111F)
 private val Panel = Color(0xFF101E30)
@@ -71,6 +78,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun DashboardScreen(viewModel: HarborViewModel) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,6 +88,13 @@ private fun DashboardScreen(viewModel: HarborViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Image(
+                painter = painterResource(R.drawable.token_harbor_logo),
+                contentDescription = "Token Harbor logo",
+                modifier = Modifier.size(58.dp),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text("TOKEN HARBOR", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Text("Manager", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
@@ -108,7 +123,7 @@ private fun DashboardScreen(viewModel: HarborViewModel) {
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Red)
                     ) { Text("STOP") }
                 }
-                Text(state.message, color = Soft, fontSize = 12.sp)
+                Text(state.message, color = if (state.connected) Soft else Red, fontSize = 12.sp, fontWeight = if (state.connected) FontWeight.Normal else FontWeight.Medium)
             }
         }
 
@@ -173,13 +188,26 @@ private fun DashboardScreen(viewModel: HarborViewModel) {
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = Panel2), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("FIRST-TIME SETUP", color = Mint, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Text("Termux-এ manager files install করুন, allow-external-apps চালু করুন এবং এই অ্যাপকে ‘Run commands in Termux environment’ permission দিন।", color = Soft, fontSize = 12.sp)
+                Text("১. Termux-এ manager install script একবার চালান এবং ~/.termux/termux.properties-এ allow-external-apps = true আছে নিশ্চিত করুন।", color = Soft, fontSize = 12.sp)
+                Text("২. Android Settings → Apps → Token Harbor Manager → Permissions → Additional permissions থেকে ‘Run commands in Termux environment’ Allow করুন।", color = Soft, fontSize = 12.sp)
+                Text("৩. Termux-এ Node.js এবং ~/tokenharbor-rotator/server.cjs থাকতে হবে।", color = Soft, fontSize = 12.sp)
+                OutlinedButton(
+                    onClick = {
+                        val settingsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        runCatching { context.startActivity(settingsIntent) }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("OPEN APP PERMISSIONS")
+                }
                 Text("অ্যাপটি localhost (127.0.0.1)-এর মাধ্যমে শুধু নিজের ফোনে থাকা manager-এর সঙ্গে যোগাযোগ করে।", color = Soft, fontSize = 11.sp)
             }
         }
-        Text("Token Harbor Manager • v1.0.0", color = Color(0xFF61758D), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Text("Token Harbor Manager • v1.0.1", color = Color(0xFF61758D), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(8.dp))
     }
 }

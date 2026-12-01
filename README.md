@@ -19,7 +19,8 @@ node server.cjs
 - Live stdout/stderr logs
 - Error / warning highlighting
 - Log-এ প্রচলিত API key, token, bearer ও secret assignment format-এর জন্য basic masking
-- Termux `RUN_COMMAND` integration
+- Termux `RUN_COMMAND` integration with installed-package/service and permission diagnostics
+- Token Harbor lighthouse logo in dashboard and Android launcher icon
 - GitHub Actions workflow দিয়ে Debug APK build
 
 ## দরকার হবে
@@ -103,12 +104,20 @@ TokenHarborManager/
 
 ## Troubleshooting
 
+- **Termux command service could not be started:** updated app এখন আলাদা করে দেখায় Termux package নেই, `RunCommandService` নেই, নাকি `RUN_COMMAND` permission দেওয়া হয়নি। Official Termux app (package `com.termux`) install/update করুন এবং একবার খুলুন।
+- **RUN_COMMAND permission missing:** Android Settings → Apps → Token Harbor Manager → Permissions → Additional permissions → **Run commands in Termux environment** → Allow করুন। অ্যাপের FIRST-TIME SETUP অংশের shortcut এই App Info page খুলবে।
+- **Termux service missing:** official Termux F-Droid বা GitHub build ব্যবহার করুন; service `com.termux.app.RunCommandService` থাকতে হবে।
 - **OFFLINE / connection refused:** install script আবার চালান, Termux restart করুন, manager path ঠিক আছে কি না দেখুন।
-- **Run command permission error:** Android Settings থেকে Token Harbor Manager-এর `Run commands in Termux environment` permission দিন।
 - **allow-external-apps disabled:** Termux-এ `cat ~/.termux/termux.properties` দেখে property ঠিক আছে কি না যাচাই করুন।
 - **server.cjs not found:** নিশ্চিত করুন ফাইলটি `~/tokenharbor-rotator/server.cjs` path-এ আছে।
 - **Port already in use:** manager API-এর 18765 port আগে থেকেই অন্য process ব্যবহার করছে কি না পরীক্ষা করুন।
 - **Keys Loaded = —:** server log-এ উপরের কোনো key-count format আছে কি না দেখুন। এটি key file scan করে না।
+
+## Version 1.0.1 changes
+
+- Fixed vague RUN_COMMAND startup failure reporting with checks for the Termux package, exported service, and permission.
+- Added a shortcut to the app permission page.
+- Added Token Harbor lighthouse branding to the dashboard and launcher icon.
 
 ## Current limitations
 

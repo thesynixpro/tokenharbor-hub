@@ -59,12 +59,11 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v1.0.0"
-          TITLE="Token Harbor Manager $TAG"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" tokenharbor.apk --clobber
           else
             gh release create "$TAG" tokenharbor.apk \
-              --title "$TITLE" \
+              --title "Token Harbor Manager $TAG" \
               --notes "Automated debug build from workflow run ${{ github.run_number }}." \
               --latest
           fi
